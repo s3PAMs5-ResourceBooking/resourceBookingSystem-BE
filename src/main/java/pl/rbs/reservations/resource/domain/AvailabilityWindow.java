@@ -1,5 +1,7 @@
 package pl.rbs.reservations.resource.domain;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
@@ -13,7 +15,7 @@ import java.time.LocalTime;
  */
 @Embeddable
 public record AvailabilityWindow(
-        @Column(name = "day_of_week", nullable = false) int dayOfWeek,
+        @Column(name = "day_of_week", nullable = false) @JdbcTypeCode(SqlTypes.SMALLINT) int dayOfWeek,
         @Column(name = "start_time", nullable = false) LocalTime startTime,
         @Column(name = "end_time", nullable = false) LocalTime endTime) {
 
