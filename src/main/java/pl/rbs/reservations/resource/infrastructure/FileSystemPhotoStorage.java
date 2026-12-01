@@ -1,6 +1,7 @@
 package pl.rbs.reservations.resource.infrastructure;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import pl.rbs.reservations.common.ApiException;
 import pl.rbs.reservations.common.ErrorCodes;
@@ -24,6 +25,7 @@ public class FileSystemPhotoStorage implements PhotoStorage {
 
     private final Path root;
 
+    @Autowired
     public FileSystemPhotoStorage(AppProperties properties) {
         this(Path.of(properties.storage().uploadDir()));
     }
