@@ -48,10 +48,21 @@ services:
   backend:
     build: .
     environment:
+      # lokalnie z danymi demo (db/demo); na VPS nadpisane w docker-compose.prod.yml
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/reservations
       SPRING_DATASOURCE_USERNAME: app
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-app}
       KEYCLOAK_ISSUER: ${KEYCLOAK_PUBLIC_URL:-http://localhost:8180}/realms/reservations
+      # klucze JWKS i Admin API po sieci wewnętrznej Dockera (iss w tokenie pozostaje publiczny)
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/reservations/protocol/openid-connect/certs
+      KEYCLOAK_ADMIN_URL: http://keycloak:8080
+      KEYCLOAK_BACKEND_CLIENT_SECRET: ${KEYCLOAK_BACKEND_CLIENT_SECRET:-dev-backend-secret}
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
     ports: ["8080:8080"]
     depends_on:
       postgres:
@@ -69,3 +80,4 @@ services:
 
 volumes:
   pgdata:
+  uploads:
