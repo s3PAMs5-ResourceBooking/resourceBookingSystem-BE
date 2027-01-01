@@ -1,0 +1,305 @@
+/*
+ * Motyw logowania "reservations" (dziedziczy po keycloak.v2 / PatternFly 5)
+ * Paleta i tokeny zgodne z resourceBookingSystem-FE/src/theme/theme.js
+ */
+
+:root {
+  --rbs-primary: #3455f5;
+  --rbs-primary-hover: #2643d6;
+  --rbs-primary-contrast: #ffffff;
+  --rbs-bg-default: #f5f7fb;
+  --rbs-bg-paper: #ffffff;
+  --rbs-text-primary: #111827;
+  --rbs-text-secondary: #64748b;
+  --rbs-divider: #e2e8f0;
+  --rbs-error: #dc2626;
+  --rbs-radius: 12px;
+  --rbs-font: "Segoe UI", Arial, sans-serif;
+
+  /* Zmienne PatternFly 5 */
+  --pf-v5-global--FontFamily--text: var(--rbs-font);
+  --pf-v5-global--FontFamily--heading: var(--rbs-font);
+  --pf-v5-global--primary-color--100: var(--rbs-primary);
+  --pf-v5-global--primary-color--200: var(--rbs-primary-hover);
+  --pf-v5-global--link--Color: var(--rbs-primary);
+  --pf-v5-global--link--Color--hover: var(--rbs-primary-hover);
+  --pf-v5-global--BorderRadius--sm: 8px;
+  --pf-v5-global--Color--100: var(--rbs-text-primary);
+  --pf-v5-global--Color--200: var(--rbs-text-secondary);
+  --pf-v5-global--BorderColor--100: var(--rbs-divider);
+  --pf-v5-global--BackgroundColor--100: var(--rbs-bg-paper);
+  --pf-v5-global--BackgroundColor--200: var(--rbs-bg-default);
+}
+
+.pf-v5-theme-dark,
+:root.pf-v5-theme-dark {
+  --rbs-primary: #287fff;
+  --rbs-primary-hover: #4d97ff;
+  --rbs-primary-contrast: #07111f;
+  --rbs-bg-default: #0b1729;
+  --rbs-bg-paper: #16263b;
+  --rbs-text-primary: #f1f5f9;
+  --rbs-text-secondary: #a0aec0;
+  --rbs-divider: #294560;
+  --rbs-error: #f87171;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.pf-v5-theme-light) {
+    --rbs-primary: #287fff;
+    --rbs-primary-hover: #4d97ff;
+    --rbs-primary-contrast: #07111f;
+    --rbs-bg-default: #0b1729;
+    --rbs-bg-paper: #16263b;
+    --rbs-text-primary: #f1f5f9;
+    --rbs-text-secondary: #a0aec0;
+    --rbs-divider: #294560;
+    --rbs-error: #f87171;
+  }
+}
+
+/* Tło całej strony zamiast domyślnego tła PatternFly */
+html,
+body,
+.pf-v5-c-login {
+  font-family: var(--rbs-font);
+  background: var(--rbs-bg-default) !important;
+  color: var(--rbs-text-primary);
+}
+
+.login-pf body {
+  background: var(--rbs-bg-default) !important;
+}
+
+.pf-v5-c-login {
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  background-image: none !important;
+}
+
+.pf-v5-c-login__container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  grid-template-areas:
+    "header"
+    "main"
+    "footer";
+  grid-template-columns: 1fr;
+  max-width: 440px;
+  width: 100%;
+  padding: 24px 16px;
+}
+
+/* Nagłówek z logo i nazwą aplikacji */
+.pf-v5-c-login__header,
+#kc-header {
+  text-align: center;
+  margin-bottom: 20px;
+  padding: 0;
+}
+
+#kc-header-wrapper {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--rbs-text-primary);
+  padding: 0;
+}
+
+#kc-header-wrapper::before {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 64px;
+  background: url("../img/logo.svg") center / contain no-repeat;
+  border-radius: var(--rbs-radius);
+}
+
+/* Główna karta logowania (jak Card variant="outlined" w LoginPage.jsx) */
+.pf-v5-c-login__main {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--rbs-bg-paper);
+  color: var(--rbs-text-primary);
+  border: 1px solid var(--rbs-divider);
+  border-radius: var(--rbs-radius);
+  box-shadow: none;
+}
+
+.pf-v5-c-login__main-header {
+  display: block;
+  padding: 32px 32px 16px;
+}
+
+.pf-v5-c-login__main-header .pf-v5-c-title,
+#kc-page-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--rbs-text-primary);
+  text-align: center;
+}
+
+.pf-v5-c-login__main-body {
+  padding: 8px 32px 24px;
+}
+
+.pf-v5-c-login__main-footer {
+  padding: 0 32px 28px;
+}
+
+/* Pola formularza */
+.pf-v5-c-form__label-text {
+  font-weight: 500;
+  color: var(--rbs-text-primary);
+}
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BorderRadius: 8px;
+  --pf-v5-c-form-control--BackgroundColor: var(--rbs-bg-paper);
+  --pf-v5-c-form-control--Color: var(--rbs-text-primary);
+  --pf-v5-c-form-control--BorderTopColor: var(--rbs-divider);
+  --pf-v5-c-form-control--BorderRightColor: var(--rbs-divider);
+  --pf-v5-c-form-control--BorderBottomColor: var(--rbs-divider);
+  --pf-v5-c-form-control--BorderLeftColor: var(--rbs-divider);
+  --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--rbs-primary);
+  border-radius: 8px;
+}
+
+/* Główny przycisk */
+.pf-v5-c-button.pf-m-primary,
+#kc-login {
+  background-color: var(--rbs-primary);
+  color: var(--rbs-primary-contrast);
+  border-radius: var(--rbs-radius);
+  font-weight: 600;
+  padding-block: 10px;
+  border: none;
+  box-shadow: none;
+  transition: background-color 0.15s ease;
+}
+
+.pf-v5-c-button.pf-m-primary:hover,
+.pf-v5-c-button.pf-m-primary:focus,
+#kc-login:hover,
+#kc-login:focus {
+  background-color: var(--rbs-primary-hover);
+  color: var(--rbs-primary-contrast);
+}
+
+/* Przyciski logowania przez Google / GitHub */
+.pf-v5-c-login__main-footer-links-item .pf-v5-c-button,
+.kc-social-item .pf-v5-c-button {
+  border-radius: var(--rbs-radius);
+  border: 1px solid var(--rbs-divider);
+  color: var(--rbs-text-primary);
+  background-color: transparent;
+  font-weight: 600;
+}
+
+.pf-v5-c-login__main-footer-links-item .pf-v5-c-button:hover,
+.kc-social-item .pf-v5-c-button:hover {
+  border-color: var(--rbs-primary);
+  color: var(--rbs-primary);
+}
+
+/* Linki i tekst pomocniczy */
+.pf-v5-c-login__main-footer-band-item,
+#kc-registration,
+.pf-v5-c-helper-text {
+  color: var(--rbs-text-secondary);
+}
+
+a {
+  color: var(--rbs-primary);
+}
+
+a:hover {
+  color: var(--rbs-primary-hover);
+}
+
+/* Przełącznik języka w prawym górnym rogu strony (poza kartą, jak w FE) */
+.pf-v5-c-login__main-header-utilities {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 100;
+  margin: 0;
+  padding: 0;
+}
+
+#kc-locale-dropdown > button,
+.pf-v5-c-login__main-header-utilities .pf-v5-c-menu-toggle {
+  min-width: 40px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--rbs-text-primary);
+  font-family: var(--rbs-font);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+#kc-locale-dropdown > button::before,
+.pf-v5-c-login__main-header-utilities .pf-v5-c-menu-toggle::before {
+  border: none;
+}
+
+#kc-locale-dropdown > button:hover,
+.pf-v5-c-login__main-header-utilities .pf-v5-c-menu-toggle:hover {
+  background-color: rgba(17, 24, 39, 0.06);
+}
+
+.pf-v5-theme-dark #kc-locale-dropdown > button:hover,
+.pf-v5-theme-dark .pf-v5-c-login__main-header-utilities .pf-v5-c-menu-toggle:hover {
+  background-color: rgba(241, 245, 249, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.pf-v5-theme-light) #kc-locale-dropdown > button:hover,
+  :root:not(.pf-v5-theme-light) .pf-v5-c-login__main-header-utilities .pf-v5-c-menu-toggle:hover {
+    background-color: rgba(241, 245, 249, 0.08);
+  }
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-menu__list,
+#kc-locale-dropdown .pf-v5-c-menu {
+  right: 0;
+  left: auto;
+}
+
+/* Alerty */
+.pf-v5-c-alert {
+  border-radius: 8px;
+}
+
+/* Ukryj domyślny znak wodny "keycloak" w rogu */
+.pf-v5-c-login__main-header-desc {
+  color: var(--rbs-text-secondary);
+}
+
+/* Drobna poprawka pod urządzenia mobilne */
+@media (max-width: 480px) {
+  .pf-v5-c-login__container {
+    padding: 16px 12px;
+  }
+
+  .pf-v5-c-login__main-header {
+    padding: 24px 20px 12px;
+  }
+
+  .pf-v5-c-login__main-body {
+    padding: 8px 20px 20px;
+  }
+
+  .pf-v5-c-login__main-footer {
+    padding: 0 20px 24px;
+  }
+}
