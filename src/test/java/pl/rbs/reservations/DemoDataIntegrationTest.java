@@ -74,6 +74,9 @@ class DemoDataIntegrationTest {
         void demoDataIsLoaded() {
                 assertThat(count("resource_type")).isEqualTo(5);
                 assertThat(count("resource")).isEqualTo(27);
+                assertThat(count("resource_photo")).isEqualTo(27);
+                assertThat(jdbc.sql("SELECT COUNT(DISTINCT resource_id) FROM resource_photo")
+                                .query(Long.class).single()).isEqualTo(27);
                 assertThat(count("reservation")).isEqualTo(17); // 13 pojedynczych + 4 wystąpienia serii
                 assertThat(count("waitlist_entry")).isEqualTo(1);
                 assertThat(count("notification")).isEqualTo(4);
