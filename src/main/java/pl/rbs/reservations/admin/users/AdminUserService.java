@@ -20,7 +20,8 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * Zarządzanie użytkownikami (F15): blokady, grupy uprawnień, synchronizacja z Keycloak.
+ * Zarządzanie użytkownikami (F15): blokady, grupy uprawnień, synchronizacja z
+ * Keycloak.
  */
 @Slf4j
 @Service
@@ -45,8 +46,10 @@ public class AdminUserService {
     }
 
     /**
-     * Blokada działa natychmiast lokalnie (403 mimo ważnego tokenu) oraz w Keycloak (brak logowania
-     * i unieważnione sesje). Gdy Keycloak jest niedostępny, blokada lokalna i tak obowiązuje.
+     * Blokada działa natychmiast lokalnie (403 mimo ważnego tokenu) oraz w Keycloak
+     * (brak logowania
+     * i unieważnione sesje). Gdy Keycloak jest niedostępny, blokada lokalna i tak
+     * obowiązuje.
      */
     @Audited(action = "USER_BLOCKED", entityType = "USER")
     @Transactional
@@ -95,20 +98,31 @@ public class AdminUserService {
     }
 
     /**
-     * Import kont z Keycloak (także tych, które jeszcze nie zalogowały się do aplikacji).
+     * Import kont z Keycloak (także tych, które jeszcze nie zalogowały się do
+     * aplikacji).
      */
     @Audited(action = "USERS_SYNCHRONIZED", entityType = "USER")
     @Transactional
     public SyncResult synchronize() {
         int created = 0;
         int updated = 0;
-        for (int first = 0; ; first += SYNC_PAGE) {
+        for (int first = 0;; first += SYNC_PAGE) {
             List<KeycloakUser> page = keycloak.users(first, SYNC_PAGE);
             for (KeycloakUser kcUser : page) {
                 if (kcUser.email() == null) {
                     continue;
                 }
                 AppUser user = repository.findByKeycloakId(kcUser.id()).orElse(null);
+                if (user == null && kcUser.emailVerified()) {
+                    user = repository
+                            .findFirstByEmailIgnoreCaseAndKeycloakIdStartingWith(
+                                    kcUser.email(), AppUser.SEED_PREFIX)
+                            .orElse(null);
+
+                    if (user != null) {
+                        user.linkKeycloakAccount(kcUser.id());
+                    }
+                }
                 if (user == null) {
                     user = new AppUser(kcUser.id(), kcUser.email());
                     created++;

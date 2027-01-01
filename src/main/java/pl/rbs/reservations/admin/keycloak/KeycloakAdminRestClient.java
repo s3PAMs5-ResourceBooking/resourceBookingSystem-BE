@@ -22,9 +22,11 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * Klient Keycloak Admin REST API oparty o {@link RestClient} — bez ciężkiej biblioteki
+ * Klient Keycloak Admin REST API oparty o {@link RestClient} — bez ciężkiej
+ * biblioteki
  * keycloak-admin-client (konflikt RESTEasy/Jackson z Spring Boot 4).
- * Token konta serwisowego (client credentials) jest buforowany do chwili wygaśnięcia.
+ * Token konta serwisowego (client credentials) jest buforowany do chwili
+ * wygaśnięcia.
  */
 @Slf4j
 @Component
@@ -95,7 +97,7 @@ public class KeycloakAdminRestClient implements KeycloakAdminClient {
     @Override
     public List<KeycloakUser> users(int first, int max) {
         List<Map<String, Object>> raw = call(() -> http.get()
-                .uri(adminPath("/users?first={first}&max={max}&briefRepresentation=true"), first, max)
+                .uri(adminPath("/users?first={first}&max={max}&briefRepresentation=false"), first, max)
                 .header("Authorization", bearer())
                 .retrieve().body(new ParameterizedTypeReference<List<Map<String, Object>>>() {
                 }));
@@ -105,7 +107,8 @@ public class KeycloakAdminRestClient implements KeycloakAdminClient {
         return raw.stream()
                 .filter(u -> !String.valueOf(u.get("username")).startsWith("service-account-"))
                 .map(u -> new KeycloakUser(str(u, "id"), str(u, "email"), str(u, "firstName"), str(u, "lastName"),
-                        Boolean.TRUE.equals(u.get("enabled"))))
+                        Boolean.TRUE.equals(u.get("enabled")),
+                        Boolean.TRUE.equals(u.get("emailVerified"))))
                 .toList();
     }
 
@@ -114,7 +117,7 @@ public class KeycloakAdminRestClient implements KeycloakAdminClient {
     public List<LoginEvent> loginEvents(int first, int max, String keycloakId) {
         String uri = adminPath("/events?type=LOGIN&type=LOGIN_ERROR&type=LOGOUT&first={first}&max={max}")
                 + (keycloakId == null ? "" : "&user={user}");
-        Object[] variables = keycloakId == null ? new Object[]{first, max} : new Object[]{first, max, keycloakId};
+        Object[] variables = keycloakId == null ? new Object[] { first, max } : new Object[] { first, max, keycloakId };
         List<Map<String, Object>> raw = call(() -> http.get().uri(uri, variables)
                 .header("Authorization", bearer())
                 .retrieve().body(new ParameterizedTypeReference<List<Map<String, Object>>>() {
@@ -123,9 +126,9 @@ public class KeycloakAdminRestClient implements KeycloakAdminClient {
             return List.of();
         }
         return raw.stream().map(e -> new LoginEvent(
-                        e.get("time") instanceof Number n ? Instant.ofEpochMilli(n.longValue()) : null,
-                        str(e, "type"), str(e, "userId"), str(e, "ipAddress"), str(e, "clientId"), str(e, "error"),
-                        e.get("details") instanceof Map<?, ?> d ? (Map<String, String>) d : Map.of()))
+                e.get("time") instanceof Number n ? Instant.ofEpochMilli(n.longValue()) : null,
+                str(e, "type"), str(e, "userId"), str(e, "ipAddress"), str(e, "clientId"), str(e, "error"),
+                e.get("details") instanceof Map<?, ?> d ? (Map<String, String>) d : Map.of()))
                 .toList();
     }
 
@@ -160,7 +163,8 @@ public class KeycloakAdminRestClient implements KeycloakAdminClient {
     private <T> T call(Supplier<T> request) {
         if (!config.enabled()) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, ErrorCodes.KEYCLOAK_UNAVAILABLE,
-                    "Integracja z Keycloak wyłączona", "Integracja z Keycloak Admin API jest wyłączona w konfiguracji.");
+                    "Integracja z Keycloak wyłączona",
+                    "Integracja z Keycloak Admin API jest wyłączona w konfiguracji.");
         }
         try {
             return request.get();
@@ -173,7 +177,7 @@ public class KeycloakAdminRestClient implements KeycloakAdminClient {
     private static ApiException unavailable(Exception cause) {
         return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, ErrorCodes.KEYCLOAK_UNAVAILABLE,
                 "Keycloak niedostępny", "Nie udało się wykonać operacji w Keycloak"
-                + (cause == null ? "." : ": " + cause.getMessage()));
+                        + (cause == null ? "." : ": " + cause.getMessage()));
     }
 
     @SuppressWarnings("unchecked")

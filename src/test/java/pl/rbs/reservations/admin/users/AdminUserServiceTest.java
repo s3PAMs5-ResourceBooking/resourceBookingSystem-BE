@@ -124,4 +124,41 @@ class AdminUserServiceTest {
 
         assertThat(service.synchronize()).isEqualTo(new SyncResult(0, 0));
     }
+
+    @Test
+    void synchronizationLinksVerifiedSeededAccount() {
+        AppUser seeded = new AppUser(
+                "seed:user@test.local", "user@test.local");
+
+        when(keycloak.users(0, AdminUserService.SYNC_PAGE))
+                .thenReturn(List.of(new KeycloakUser(
+                        "kc-jan", "user@test.local",
+                        "Jan", "Testowy", true, true)));
+
+        when(repository
+                .findFirstByEmailIgnoreCaseAndKeycloakIdStartingWith(
+                        "user@test.local", AppUser.SEED_PREFIX))
+                .thenReturn(Optional.of(seeded));
+
+        assertThat(service.synchronize())
+                .isEqualTo(new SyncResult(0, 1));
+
+        assertThat(seeded.getKeycloakId()).isEqualTo("kc-jan");
+        verify(repository).save(seeded);
+    }
+
+    @Test
+    void synchronizationDoesNotLinkUnverifiedAccount() {
+        when(keycloak.users(0, AdminUserService.SYNC_PAGE))
+                .thenReturn(List.of(new KeycloakUser(
+                        "kc-jan", "user@test.local",
+                        "Jan", "Testowy", true, false)));
+
+        assertThat(service.synchronize())
+                .isEqualTo(new SyncResult(1, 0));
+
+        verify(repository, never())
+                .findFirstByEmailIgnoreCaseAndKeycloakIdStartingWith(
+                        anyString(), anyString());
+    }
 }
