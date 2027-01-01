@@ -5,7 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Operacje na kontach w Keycloak wykonywane przez konto serwisowe {@code reservation-backend}
+ * Operacje na kontach w Keycloak wykonywane przez konto serwisowe
+ * {@code reservation-backend}
  * (role realm-management: manage-users, view-users, query-groups, view-events).
  */
 public interface KeycloakAdminClient {
@@ -30,10 +31,21 @@ public interface KeycloakAdminClient {
     record KeycloakGroup(String id, String name, String path) {
     }
 
-    record KeycloakUser(String id, String email, String firstName, String lastName, boolean enabled) {
+    record KeycloakUser(
+            String id,
+            String email,
+            String firstName,
+            String lastName,
+            boolean enabled,
+            boolean emailVerified) {
+
+        public KeycloakUser(String id, String email, String firstName,
+                String lastName, boolean enabled) {
+            this(id, email, firstName, lastName, enabled, false);
+        }
     }
 
     record LoginEvent(Instant time, String type, String userId, String ipAddress, String clientId, String error,
-                      Map<String, String> details) {
+            Map<String, String> details) {
     }
 }
