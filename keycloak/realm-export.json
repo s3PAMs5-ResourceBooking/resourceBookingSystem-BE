@@ -1,6 +1,7 @@
 {
   "realm": "reservations",
   "displayName": "Resource Booking System",
+  "loginTheme": "reservations",
   "enabled": true,
   "sslRequired": "external",
   "registrationAllowed": true,
